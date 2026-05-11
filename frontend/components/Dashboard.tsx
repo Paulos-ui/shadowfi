@@ -4,7 +4,7 @@ import { useWallet, useConnection } from '@solana/wallet-adapter-react';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
 import { LAMPORTS_PER_SOL } from '@solana/web3.js';
 import {
-  VaultStatus, EMPTY_VAULT, ASSET_PRICES, getAssetPrice,
+  VaultStatus, EMPTY_VAULT, ASSET_PRICES, NETWORK, getAssetPrice,
   computeVaultStatus, computeHealth, computeAvailableCredit, mockCiphertext, getSolBalance,
 } from '../lib/solana';
 import type { VaultState } from '../lib/solana';
@@ -600,44 +600,82 @@ export default function Dashboard() {
 
   const healthColor = vault.status === VaultStatus.Danger ? 'var(--red)' : vault.status === VaultStatus.Warning ? 'var(--amber)' : 'var(--green)';
 
+  const networkLabel = NETWORK === 'mainnet-beta' ? 'Mainnet' : 'Devnet';
+  const networkClass = NETWORK === 'mainnet-beta' ? 'network-mainnet' : 'network-devnet';
+
   // ── NOT CONNECTED ──
   if (!connected) return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
+    <div className="landing-bg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* header */}
-      <header style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-card)', padding: '0 24px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 50, boxShadow: 'var(--sh-sm)' }}>
+      <header style={{ borderBottom: '1px solid var(--border)', background: 'rgba(255,255,255,.88)', backdropFilter: 'blur(12px)', padding: '0 28px', height: 58, display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 50, boxShadow: 'var(--sh-sm)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 8, background: 'linear-gradient(135deg, #2563EB, #7C3AED)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontFamily: 'Syne', fontWeight: 800, fontSize: 13 }}>S</div>
-          <span style={{ fontFamily: 'Syne', fontWeight: 800, fontSize: 16, letterSpacing: '-.2px' }}>ShadowFi</span>
-          <span className="badge badge-blue" style={{ marginLeft: 4 }}>Devnet</span>
+          <div style={{ width: 30, height: 30, borderRadius: 9, background: 'linear-gradient(135deg, #2563EB, #7C3AED)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontFamily: 'Syne', fontWeight: 800, fontSize: 14, boxShadow: '0 2px 8px rgba(37,99,235,.3)' }}>S</div>
+          <span style={{ fontFamily: 'Syne', fontWeight: 800, fontSize: 17, letterSpacing: '-.3px' }}>ShadowFi</span>
+          <span className={`network-pill ${networkClass}`} style={{ marginLeft: 2 }}>{networkLabel}</span>
         </div>
         <WalletMultiButton />
       </header>
 
-      {/* landing */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-        <div style={{ maxWidth: 520, textAlign: 'center' }}>
-          <div style={{ width: 64, height: 64, borderRadius: 18, background: 'linear-gradient(135deg, var(--accent-lt), var(--purple-lt))', border: '1px solid var(--border)', margin: '0 auto 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28 }}>🔐</div>
-          <h1 style={{ fontFamily: 'Syne', fontWeight: 800, fontSize: 32, letterSpacing: '-1px', marginBottom: 12 }}>Private Cross-Chain Credit</h1>
-          <p style={{ color: 'var(--text-2)', fontSize: 15, lineHeight: 1.7, marginBottom: 28 }}>
-            Institutional-grade lending on Solana. Every position is FHE-encrypted. Collateral lives on any chain — no bridges. Liquidations are confidential.
+      {/* hero */}
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 24px' }}>
+        <div style={{ maxWidth: 560, textAlign: 'center' }}>
+
+          {/* eyebrow */}
+          <div className="hero-badge">
+            <span className="dot dot-green dot-pulse" />
+            <span>Live on Solana {networkLabel}</span>
+            <span style={{ color: 'var(--border-mid)', margin: '0 4px' }}>·</span>
+            <span>Encrypt FHE Active</span>
+          </div>
+
+          {/* headline */}
+          <h1 style={{ fontFamily: 'Syne', fontWeight: 800, fontSize: 44, letterSpacing: '-1.5px', lineHeight: 1.1, marginBottom: 20 }}>
+            Private credit,{' '}
+            <span style={{ background: 'linear-gradient(135deg, #2563EB, #7C3AED)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              any chain
+            </span>
+          </h1>
+
+          <p style={{ color: 'var(--text-2)', fontSize: 16, lineHeight: 1.75, marginBottom: 36 }}>
+            Borrow USDC against cross-chain collateral with complete financial privacy.
+            Positions are FHE-encrypted. No bridges. No exposure.
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 28 }}>
+
+          <div style={{ marginBottom: 44 }}>
+            <WalletMultiButton />
+          </div>
+
+          {/* feature cards */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, textAlign: 'left' }}>
             {[
-              { icon: '🔐', title: 'FHE Encryption', sub: 'Powered by Encrypt REFHE — all values encrypted on-chain' },
-              { icon: '🔗', title: 'Ika dWallet', sub: 'Bridgeless cross-chain collateral via 2PC-MPC custody' },
-              { icon: '📊', title: 'Private risk engine', sub: 'Health ratio computed on encrypted data via ZK proofs' },
-              { icon: '⚡', title: 'Solana speed', sub: 'Sub-second settlement on Solana devnet' },
+              { icon: '🔐', title: 'FHE-encrypted positions', sub: 'Collateral and debt stored as RLWE ciphertexts. No amount is ever public on-chain.', color: '#EFF4FF', border: '#BFDBFE' },
+              { icon: '🔗', title: 'Bridgeless via Ika', sub: 'Deposit ETH, AVAX or SOL from any chain. 2PC-MPC key — you hold veto power.', color: '#F5F3FF', border: '#DDD6FE' },
+              { icon: '⚡', title: 'Private liquidations', sub: 'Health checks run on encrypted data. Only a boolean result is ever revealed.', color: '#ECFDF5', border: '#A7F3D0' },
+              { icon: '⛓️', title: 'Built on Solana', sub: 'Anchor vault program on devnet. Sub-second finality and minimal fees.', color: '#FFF7ED', border: '#FED7AA' },
             ].map(f => (
-              <div key={f.title} className="card" style={{ padding: '14px 16px', textAlign: 'left' }}>
-                <div style={{ fontSize: 20, marginBottom: 7 }}>{f.icon}</div>
-                <div style={{ fontFamily: 'Syne', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>{f.title}</div>
-                <div style={{ fontSize: 12, color: 'var(--text-2)', lineHeight: 1.5 }}>{f.sub}</div>
+              <div key={f.title} className="card feature-card" style={{ padding: '16px 18px', borderTop: `3px solid ${f.border}`, background: f.color }}>
+                <div style={{ fontSize: 22, marginBottom: 8 }}>{f.icon}</div>
+                <div style={{ fontFamily: 'Syne', fontWeight: 700, fontSize: 13, marginBottom: 5, color: 'var(--text-1)' }}>{f.title}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-2)', lineHeight: 1.6 }}>{f.sub}</div>
               </div>
             ))}
           </div>
-          <WalletMultiButton />
+
+          <p style={{ marginTop: 28, fontSize: 12, color: 'var(--text-3)' }}>
+            Powered by <strong style={{ color: 'var(--text-2)', fontWeight: 600 }}>Encrypt FHE/REFHE</strong> and <strong style={{ color: 'var(--text-2)', fontWeight: 600 }}>Ika 2PC-MPC</strong> — privacy is the foundation, not a feature.
+          </p>
         </div>
       </div>
+
+      {/* footer */}
+      <footer style={{ borderTop: '1px solid var(--border)', padding: '14px 28px', background: 'rgba(255,255,255,.7)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+        <span style={{ fontSize: 12, color: 'var(--text-3)' }}>© 2025 ShadowFi Protocol</span>
+        <div style={{ display: 'flex', gap: 16 }}>
+          {['Encrypt FHE', 'Ika dWallet', 'Solana Devnet'].map(t => (
+            <span key={t} style={{ fontSize: 12, color: 'var(--text-3)' }}>{t}</span>
+          ))}
+        </div>
+      </footer>
     </div>
   );
 
@@ -649,7 +687,7 @@ export default function Dashboard() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{ width: 28, height: 28, borderRadius: 8, background: 'linear-gradient(135deg, #2563EB, #7C3AED)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontFamily: 'Syne', fontWeight: 800, fontSize: 13 }}>S</div>
           <span style={{ fontFamily: 'Syne', fontWeight: 800, fontSize: 16, letterSpacing: '-.2px' }}>ShadowFi</span>
-          <span className="badge badge-blue">Devnet</span>
+          <span className={`network-pill ${networkClass}`}>{networkLabel}</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 10px', background: 'var(--bg-subtle)', borderRadius: 'var(--r)', border: '1px solid var(--border)', fontSize: 12, color: 'var(--text-2)' }}>
